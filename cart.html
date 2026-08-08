@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ProBook | Cart</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #0b2b4a !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 14px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 26px;
+            color: #fff !important;
+        }
+
+        .navbar-brand i {
+            color: #f7c948;
+            margin-right: 8px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            margin: 0 10px;
+        }
+
+        .nav-link:hover {
+            color: #f7c948 !important;
+        }
+
+        .table img {
+            width: 70px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .card-summary {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .btn-warning-custom {
+            background: #f7c948;
+            border: none;
+            color: #0b2b4a;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 30px;
+        }
+
+        .btn-warning-custom:hover {
+            background: #e5b73c;
+            color: #0b2b4a;
+        }
+
+        .checkout-modal {
+            border: none;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .checkout-header {
+            background: #0b2b4a;
+            color: white;
+        }
+
+        .checkout-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .checkout-summary {
+            background: #f4f7fc;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .checkout-total {
+            color: #198754;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+
+    <div class="container">
+
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-book-half"></i>
+            ProBook
+        </a>
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav mx-auto mt-2 mt-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="wishlist.html">
+                        Wishlist
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+
+                <!-- Login -->
+                
+
+                <!-- Wishlist -->
+                <a
+                    href="wishlist.html"
+                    class="btn btn-warning-custom btn-sm rounded-pill px-3">
+
+                    <i class="bi bi-heart"></i>
+                    Wishlist
+
+                    <span
+                        id="wishlistCount"
+                        class="badge bg-danger">
+
+                        0
+
+                    </span>
+
+                </a>
+
+                <!-- Cart -->
+                <a
+                    href="cart.html"
+                    class="btn btn-warning-custom btn-sm rounded-pill px-3">
+
+                    <i class="bi bi-cart3"></i>
+                    Cart
+
+                    <span
+                        id="cartCount"
+                        class="badge bg-danger">
+
+                        0
+
+                    </span>
+
+                </a>
+
+                <!-- Checkout -->
+                <button
+                    class="btn btn-success rounded-pill px-4"
+                    onclick="openCheckout()">
+
+                    <i class="bi bi-credit-card"></i>
+                    Checkout
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= CART ================= -->
+
+<div class="container py-5">
+
+    <h2 class="mb-4">
+        <i class="bi bi-cart3"></i>
+        Shopping Cart
+    </h2>
+
+    <div id="cartContainer"></div>
+
+</div>
+
+
+<!-- ================= CHECKOUT MODAL ================= -->
+
+<div
+    class="modal fade"
+    id="checkoutModal"
+    tabindex="-1"
+    aria-labelledby="checkoutModalLabel"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content checkout-modal">
+
+            <!-- Modal Header -->
+
+            <div class="modal-header checkout-header">
+
+                <h5 class="modal-title" id="checkoutModalLabel">
+
+                    <i class="bi bi-credit-card"></i>
+                    Checkout
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <!-- Modal Body -->
+
+            <div class="modal-body p-4">
+
+                <!-- Order Summary -->
+
+                <div class="checkout-summary mb-4">
+
+                    <div class="d-flex justify-content-between">
+
+                        <span>
+                            Total Items
+                        </span>
+
+                        <strong id="checkoutItems">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <span>
+                            Total Amount
+                        </span>
+
+                        <span
+                            id="checkoutTotal"
+                            class="checkout-total">
+
+                            ₹0
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Name -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="customerName"
+                        class="form-label fw-semibold">
+
+                        Full Name
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="customerName"
+                        class="form-control"
+                        placeholder="Enter your full name">
+
+                </div>
+
+
+                <!-- Address -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="customerAddress"
+                        class="form-label fw-semibold">
+
+                        Delivery Address
+
+                    </label>
+
+                    <textarea
+                        id="customerAddress"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter your delivery address"></textarea>
+
+                </div>
+
+
+                <!-- Payment -->
+
+                <div class="mb-4">
+
+                    <label
+                        for="paymentMethod"
+                        class="form-label fw-semibold">
+
+                        Payment Method
+
+                    </label>
+
+                    <select
+                        id="paymentMethod"
+                        class="form-select">
+
+                        <option value="">
+                            Select Payment Method
+                        </option>
+
+                        <option value="Cash on Delivery">
+                            Cash on Delivery
+                        </option>
+
+                        <option value="UPI">
+                            UPI
+                        </option>
+
+                        <option value="Card">
+                            Card
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Continue Payment -->
+
+                <button
+                    type="button"
+                    class="btn btn-success w-100 py-2"
+                    onclick="continuePayment()">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Continue Payment
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+/* ================= DISPLAY CART ================= */
+
+function displayCart() {
+
+    const container =
+        document.getElementById("cartContainer");
+
+    if (cart.length === 0) {
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                <i
+                    class="bi bi-cart-x"
+                    style="font-size:60px;color:#0b2b4a;">
+                </i>
+
+                <h3 class="mt-3">
+                    Your Cart is Empty
+                </h3>
+
+                <p>
+                    Start shopping to add books.
+                </p>
+
+                <a
+                    href="index.html"
+                    class="btn btn-primary rounded-pill px-4">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        `;
+
+        updateNavbarCounts();
+
+        return;
+    }
+
+
+    let total = 0;
+
+    let html = `
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Book</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+    `;
+
+
+    cart.forEach((item, index) => {
+
+        const price = Number(item.price) || 0;
+        const qty = Number(item.qty) || 1;
+
+        const subtotal = price * qty;
+
+        total += subtotal;
+
+
+        html += `
+
+            <tr>
+
+                <td>
+
+                    <img
+                        src="${item.image}"
+                        alt="${item.name}">
+
+                </td>
+
+                <td>
+
+                    <b>
+                        ${item.name}
+                    </b>
+
+                    <br>
+
+                    <small>
+                        ${item.author || ""}
+                    </small>
+
+                </td>
+
+                <td>
+                    ₹${price}
+                </td>
+
+                <td>
+
+                    <div class="d-flex align-items-center">
+
+                        <button
+                            class="btn btn-sm btn-secondary"
+                            onclick="changeQty(${index}, -1)">
+
+                            -
+
+                        </button>
+
+                        <span class="mx-3 fw-bold">
+                            ${qty}
+                        </span>
+
+                        <button
+                            class="btn btn-sm btn-secondary"
+                            onclick="changeQty(${index}, 1)">
+
+                            +
+
+                        </button>
+
+                    </div>
+
+                </td>
+
+                <td>
+
+                    <strong>
+                        ₹${subtotal}
+                    </strong>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-danger btn-sm"
+                        onclick="removeItem(${index})">
+
+                        <i class="bi bi-trash"></i>
+
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+
+    html += `
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="row justify-content-end">
+
+            <div class="col-md-4">
+
+                <div class="card card-summary p-4">
+
+                    <h4>
+                        Total : ₹${total}
+                    </h4>
+
+                    <button
+                        class="btn btn-success mt-3"
+                        onclick="openCheckout()">
+
+                        <i class="bi bi-credit-card"></i>
+
+                        Proceed to Checkout
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    container.innerHTML = html;
+
+    updateNavbarCounts();
+}
+
+
+/* ================= CHANGE QUANTITY ================= */
+
+function changeQty(index, value) {
+
+    if (!cart[index]) {
+        return;
+    }
+
+    cart[index].qty =
+        Number(cart[index].qty || 1) + value;
+
+    if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+    }
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+    );
+
+    displayCart();
+}
+
+
+/* ================= REMOVE ITEM ================= */
+
+function removeItem(index) {
+
+    if (!cart[index]) {
+        return;
+    }
+
+    cart.splice(index, 1);
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+    );
+
+    displayCart();
+}
+
+
+/* ================= UPDATE COUNTS ================= */
+
+function updateNavbarCounts() {
+
+    const currentCart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+    const wishlist =
+        JSON.parse(localStorage.getItem("wishlist")) || [];
+
+
+    const cartTotal =
+        currentCart.reduce(
+            (sum, item) =>
+                sum + Number(item.qty || 1),
+            0
+        );
+
+
+    document.getElementById("cartCount")
+        .textContent = cartTotal;
+
+    document.getElementById("wishlistCount")
+        .textContent = wishlist.length;
+}
+
+
+/* ================= OPEN CHECKOUT ================= */
+
+function openCheckout() {
+
+    const currentCart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+
+    if (currentCart.length === 0) {
+
+        alert(
+            "Your cart is empty. Please add books before checkout."
+        );
+
+        return;
+    }
+
+
+    const totalItems =
+        currentCart.reduce(
+            (sum, item) =>
+                sum + Number(item.qty || 1),
+            0
+        );
+
+
+    const total =
+        currentCart.reduce(
+            (sum, item) =>
+                sum +
+                Number(item.price || 0) *
+                Number(item.qty || 1),
+            0
+        );
+
+
+    document.getElementById("checkoutItems")
+        .textContent = totalItems;
+
+
+    document.getElementById("checkoutTotal")
+        .textContent = "₹" + total;
+
+
+    const modalElement =
+        document.getElementById("checkoutModal");
+
+
+    const modal =
+        bootstrap.Modal.getOrCreateInstance(
+            modalElement
+        );
+
+
+    modal.show();
+}
+
+
+/* ================= CONTINUE PAYMENT ================= */
+
+function continuePayment() {
+
+    const currentCart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+
+    if (currentCart.length === 0) {
+
+        alert("Your cart is empty.");
+
+        return;
+    }
+
+
+    const name =
+        document.getElementById("customerName")
+            .value.trim();
+
+
+    const address =
+        document.getElementById("customerAddress")
+            .value.trim();
+
+
+    const payment =
+        document.getElementById("paymentMethod")
+            .value;
+
+
+    if (name === "") {
+
+        alert("Please enter your full name.");
+
+        document.getElementById("customerName").focus();
+
+        return;
+    }
+
+
+    if (address === "") {
+
+        alert("Please enter your delivery address.");
+
+        document.getElementById("customerAddress").focus();
+
+        return;
+    }
+
+
+    if (payment === "") {
+
+        alert("Please select a payment method.");
+
+        document.getElementById("paymentMethod").focus();
+
+        return;
+    }
+
+
+    const total =
+        currentCart.reduce(
+            (sum, item) =>
+                sum +
+                Number(item.price || 0) *
+                Number(item.qty || 1),
+            0
+        );
+
+
+    alert(
+        "Order placed successfully!\n\n" +
+        "Customer: " + name + "\n" +
+        "Total: ₹" + total + "\n" +
+        "Payment: " + payment
+    );
+
+
+    /* Clear cart */
+
+    localStorage.removeItem("cart");
+
+    cart = [];
+
+
+    /* Clear form */
+
+    document.getElementById("customerName").value = "";
+
+    document.getElementById("customerAddress").value = "";
+
+    document.getElementById("paymentMethod").value = "";
+
+
+    /* Close modal */
+
+    const modalElement =
+        document.getElementById("checkoutModal");
+
+
+    const modal =
+        bootstrap.Modal.getInstance(modalElement);
+
+
+    if (modal) {
+        modal.hide();
+    }
+
+
+    /* Refresh page cart */
+
+    displayCart();
+
+    updateNavbarCounts();
+}
+
+
+/* ================= INITIALIZE ================= */
+
+displayCart();
+
+updateNavbarCounts();
+
+</script>
+
+
+<!-- Bootstrap JS -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>
